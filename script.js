@@ -1,22 +1,60 @@
-/* ST. MARROW - CHRISTMAS ADD-ON
-   Put this in its own <script> as the LAST thing before </body>, after the main game script:
-   <script src="st-marrow-christmas-addon.js"></script>   (or paste the contents inside <script>...</script>) */
+/* ST. MARROW - CHRISTMAS ADD-ON (rebuilt)
+   Load AFTER the main game script, as the last script before </body>:
+   <script src="st-marrow-christmas-addon.js"></script>
+   Or paste the whole contents inside a <script> tag placed after the main game script. */
 (()=>{
-// ---------- menu theme ----------
-const css=document.createElement('style');css.textContent=":root{--ac:#e8c35a}.blood{background:repeating-linear-gradient(-45deg,#c41e2a 0 12px,#f2f2ea 12px 24px)!important;box-shadow:0 0 14px #c41e2a}h1{text-shadow:0 0 30px #1e7a4a,3px 0 #b01018!important}h1 small{color:#2fd06a!important;text-shadow:0 0 14px #0a8a3a!important}#menu::before{content:'';position:absolute;top:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#ff2a2a 0 9px,#0000 9px 26px,#38ff6a 26px 35px,#0000 35px 52px,#ffd040 52px 61px,#0000 61px 78px,#4aa0ff 78px 87px,#0000 87px 104px);animation:tw 1.3s steps(2) infinite}@keyframes tw{50%{filter:brightness(.35)}}";document.head.appendChild(css);
+// ================= MENU THEME =================
+const css=document.createElement('style');
+css.textContent=`
+:root{--ac:#f0c24b;--fg:#fff6e6;--bg:#06140c}
+html,body{background:radial-gradient(ellipse at 70% 40%,#1d4a2c 0%,#0b2215 45%,#050d08 100%)!important}
+#menu{background:linear-gradient(90deg,rgba(4,18,10,.92) 0,rgba(4,18,10,.78) 38%,rgba(4,18,10,0) 75%)!important}
+#menu::before{content:'';position:absolute;top:0;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,#d6222e 0 12px,#f7f7f0 12px 24px);box-shadow:0 2px 10px rgba(214,34,46,.6);animation:none}
+#menu::after{content:'';position:absolute;bottom:0;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,#1f8a4c 0 12px,#d6222e 12px 24px);opacity:.9}
+.eye{color:#e9d9a0!important;letter-spacing:.3em}
+h1{color:#fff6e6;text-shadow:0 0 24px rgba(255,80,80,.55),0 0 6px #d6222e,3px 3px 0 #0b3a1e!important;font-family:Georgia,"Times New Roman",serif;letter-spacing:.06em;animation:none!important}
+h1 small{color:#ffd861!important;text-shadow:0 0 12px #b8860b!important;font-family:Georgia,serif;letter-spacing:.35em}
+.blood{height:8px;border-radius:4px;background:repeating-linear-gradient(-45deg,#d6222e 0 14px,#f7f7f0 14px 28px)!important;box-shadow:0 0 16px rgba(214,34,46,.6)!important}
+label{color:#f0d890!important}
+input{background:rgba(255,255,255,.08)!important;border-bottom:1px solid #f0c24b!important;color:#fff6e6!important}
+input:focus{border-color:#ffffff!important}
+button{background:rgba(160,20,28,.55)!important;border:1px solid #f7f7f0!important;color:#fff6e6!important;border-radius:6px;transition:transform .12s,background .12s}
+button:hover{background:#1f8a4c!important;color:#fff!important;transform:translateX(4px)}
+.big{border-left:4px solid #f0c24b!important;background:linear-gradient(90deg,rgba(214,34,46,.55),rgba(214,34,46,0))!important;border-radius:0 8px 8px 0}
+.big:hover{background:linear-gradient(90deg,#1f8a4c,rgba(31,138,76,0))!important}
+.big i{color:#ffd861!important}
+.keys b{background:rgba(255,255,255,.08);border-color:#f0c24b!important;color:#fff6e6!important}
+#info{color:#e8f5d8!important}
+#m-msg h2,#m-pause h2{color:#ffd861!important}
+#menu.c{background:rgba(4,18,10,.88)!important}
+#m-menu-snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#m-menu-snow i{position:absolute;top:-10px;color:#fff;opacity:.85;font-style:normal;animation:msnow linear infinite}
+@keyframes msnow{to{transform:translate3d(var(--dx,0),110vh,0) rotate(360deg)}}
+#m-main,#m-modes,#m-friends,#m-name,#m-msg,#m-pause{position:relative;z-index:1}
+`;
+document.head.appendChild(css);
+
 document.title='ST. MARROW \u2014 A Christmas Nightmare';
 const sm=document.querySelector('h1 small');if(sm)sm.textContent='A CHRISTMAS NIGHTMARE';
 const ey=document.querySelector('.eye');if(ey)ey.textContent+=' \u00b7 CHRISTMAS EVE';
-NT[0]=NT[0].split('Something walks these halls and it hears everything.').join('Something in a red suit walks these halls, and it hears everything. It knows who has been naughty.');
-const _m=msg;msg=(t,s,b,f)=>_m(t==='IT FOUND YOU'?'YOU WERE NAUGHTY':t,s==='THE DOORS CLOSE BEHIND YOU'?'MERRY CHRISTMAS - YOU MADE IT OUT':s,b,f);
+const h1=document.querySelector('#m-main h1');if(h1&&h1.firstChild)h1.firstChild.textContent='ST.\u00a0MARROW ';
 
-// ---------- shared bits ----------
+// falling snow + floating menu ornaments
+const menu=document.getElementById('menu');
+const snowBox=document.createElement('div');snowBox.id='m-menu-snow';menu.prepend(snowBox);
+for(let i=0;i<60;i++){const f=document.createElement('i');f.textContent=['\u2745','\u2022','\u2744','\u2727'][i%4];
+ f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*16)+'px';
+ f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*16)+'s';
+ f.style.setProperty('--dx',((Math.random()-.5)*80)+'px');snowBox.appendChild(f)}
+
+// ================= SANTA MONSTER (in-game) =================
+// Note: the in-game code uses `T`, `E`, `ghost`, `mkAv`, `animE`, `build`, `NT`, `msg`, `S`, `LS`, `G` etc. from the main game script.
 const MS=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
 const XM=[0xff2020,0x30ff60,0xffd040,0x4090ff].map(c=>MS(c,{emissive:c,emissiveIntensity:1}));
 const WF=MS(0xf5f5f0,{roughness:1}),RD=MS(0xb01015),BK=MS(0x111111,{roughness:.5}),GD=MS(0xd8b030,{metalness:.8,roughness:.3}),BW=MS(0x5a3a20,{roughness:.9});
 const Mm=(geo,m,p,s)=>{const o=new T.Mesh(geo,m);o.position.set(p[0],p[1],p[2]);if(s)o.scale.set(s[0],s[1],s[2]);return o};
 
-// ---------- snow (falls inside the hospital and the lobby) ----------
+// snow inside the hospital and the waiting room
 const mkSnow=(sc,x0,x1,z0,z1,h,n)=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=x0+Math.random()*(x1-x0);a[i*3+1]=Math.random()*h;a[i*3+2]=z0+Math.random()*(z1-z0)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));const p=new T.Points(g,new T.PointsMaterial({size:.09,color:0xffffff,transparent:true,opacity:.9,depthWrite:false}));p.frustumCulled=false;sc.add(p);return{p,a,n,h}};
 const SN=[mkSnow(S,0,W*CS,0,H*CS,WH,5000),mkSnow(LS,-8,8,-9,9,4,1500)];
 let last=performance.now();
@@ -24,7 +62,7 @@ let last=performance.now();
  SN.forEach(s=>{const a=s.a;for(let i=0;i<s.n;i++){const j=i*3;a[j+1]-=(.45+(i%5)*.12)*dt;a[j]+=Math.sin(t*.7+i)*.12*dt;if(a[j+1]<0)a[j+1]=s.h}s.p.geometry.attributes.position.needsUpdate=true});
  XM.forEach((m,i)=>m.emissiveIntensity=Math.sin(t*3+i*1.6)>.2?1.5:.25)})(performance.now());
 
-// ---------- Santa: reskin the monster (and the death-cam copy) ----------
+// reskin the monster and the death-cam ghost as Santa
 function dress(ent){const seen=new Set();
  ent.g.traverse(m=>{if(m.isMesh&&!seen.has(m.material)&&m.material.color){seen.add(m.material);const h=m.material.color.getHex();
   if(h===0x2e2420){m.material.color.set(0x8a0f12);m.material.roughness=.7;m.material.metalness=0}
@@ -39,18 +77,18 @@ function dress(ent){const seen=new Set();
  ent.arms.forEach(a=>a[1].add(Mm(new T.CylinderGeometry(.1,.1,.12,10),WF,[0,-1.2,0])))}
 dress(E);dress(ghost);
 
-// ---------- Santa hats for every player ----------
+// Santa hats for every player
 const hatFor=head=>{const hat=Mm(new T.ConeGeometry(.25,.5,12),RD,[0,.42,.02]);hat.rotation.x=-.3;const br=Mm(new T.TorusGeometry(.23,.05,8,16),WF,[0,.17,0]);br.rotation.x=Math.PI/2;head.add(hat,br,Mm(new T.SphereGeometry(.06,8,8),WF,[0,.62,-.13]))};
 const _mk=mkAv;mkAv=h=>{const a=_mk(h);hatFor(a.userData.head);return a};hatFor(meAv.userData.head);
 
-// ---------- sound: jingle bells with every Santa step, "ho ho ho" when he starts the chase ----------
+// jingle bells with every Santa step, "ho ho ho" when the chase starts
 const jingle=(v,pn)=>{tone(2600+Math.random()*500,2400,.3,.09*v,'sine',pn);tone(3300+Math.random()*300,3100,.25,.06*v,'triangle',pn)};
 const hoho=()=>[0,.5,1].forEach(t=>setTimeout(()=>{tone(120,60,.35,.55,'sawtooth');burst(.3,.3,600)},t*1000));
 const _ae=animE;animE=function(dt,dx,dz,d){const ph0=Math.floor(E.ph/Math.PI),ps=E.pst;_ae(dt,dx,dz,d);
  if(Math.floor(E.ph/Math.PI)!==ph0&&d<32)jingle(Math.min(1,6/(d+1)),Math.max(-1,Math.min(1,(dx*Math.cos(P.yaw)-dz*Math.sin(P.yaw))/d)));
  if(E.st!==ps&&E.st==='chase')hoho()};
 
-// ---------- trees, presents, light garlands, snow drifts ----------
+// trees, presents, garland lights, snow drifts
 function xtree(root,x,z,sc,col){const g=new T.Group(),gm=MS(0x1f5a2a),add=(geo,m,px,py,pz)=>{const o=new T.Mesh(geo,m);o.position.set(px,py,pz);g.add(o);return o};
  add(new T.CylinderGeometry(.1,.12,.4,8),MS(0x4a2f1a),0,.2,0);
  [[.7,1,.55],[.55,.9,1.15],[.4,.8,1.7]].forEach(c=>add(new T.ConeGeometry(c[0],c[1],10),gm,0,c[2],0));
